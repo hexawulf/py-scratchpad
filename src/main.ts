@@ -30,13 +30,10 @@ import {
 import {
   CONFLICT_NOTICE,
   isTransient,
-  MOVE_NOTICE,
-  MOVE_NOTICE_DISMISSED_KEY,
   newerDataNotice,
   type NoticeState,
   type NoticeTone,
   RELOADED_NOTICE,
-  shouldShowMoveNotice,
 } from './notice.ts'
 import { linkifyOutput } from './output.ts'
 import type { OutputStream, RunMode, RunStatus, RuntimeInfo } from './protocol.ts'
@@ -115,7 +112,6 @@ root.innerHTML = `
     </section>
     <div id="notice" class="notice" role="status" aria-live="polite" hidden>
       <span id="notice-text" class="notice-text"></span>
-      <a id="notice-link" class="notice-link" target="_blank" rel="noopener noreferrer" hidden></a>
       <span id="notice-actions" class="notice-actions" hidden>
         <button type="button" id="notice-reload">Reload</button>
         <button type="button" id="notice-keep">Keep mine</button>
@@ -123,13 +119,6 @@ root.innerHTML = `
       <span id="notice-unlock-actions" class="notice-actions" hidden>
         <button type="button" id="notice-unlock">Save here anyway</button>
       </span>
-      <button type="button" id="notice-dismiss" class="notice-dismiss icon-button"
-              aria-label="Dismiss this notice" title="Dismiss" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M6 6l12 12" />
-          <path d="M18 6L6 18" />
-        </svg>
-      </button>
     </div>
   </div>
 `
@@ -144,8 +133,6 @@ const editorHost = must<HTMLDivElement>('#editor')
 const noticeEl = must<HTMLDivElement>('#notice')
 const noticeTextEl = must<HTMLSpanElement>('#notice-text')
 const noticeActionsEl = must<HTMLSpanElement>('#notice-actions')
-const noticeLinkEl = must<HTMLAnchorElement>('#notice-link')
-const noticeDismissButton = must<HTMLButtonElement>('#notice-dismiss')
 const reloadButton = must<HTMLButtonElement>('#notice-reload')
 const keepButton = must<HTMLButtonElement>('#notice-keep')
 const noticeUnlockEl = must<HTMLSpanElement>('#notice-unlock-actions')
@@ -221,23 +208,11 @@ let saveFailed = false
 let lockedNotice: NoticeState | null =
   loaded.problem?.kind === 'newer' ? newerDataNotice(loaded.problem.message) : null
 
-/** Show one of the fixed notices from notice.ts: message, link and actions together. */
+/** Show one of the fixed notices from notice.ts: message and actions together. */
 function showNoticeState(state: NoticeState): void {
   noticeTextEl.textContent = state.message
   noticeActionsEl.hidden = !state.actions
   noticeUnlockEl.hidden = state.unlock !== true
-
-  if (state.link === undefined) {
-    noticeLinkEl.hidden = true
-    noticeLinkEl.removeAttribute('href')
-    noticeLinkEl.textContent = ''
-  } else {
-    noticeLinkEl.href = state.link.href
-    noticeLinkEl.textContent = state.link.label
-    noticeLinkEl.hidden = false
-  }
-
-  noticeDismissButton.hidden = state.dismissible !== true
   noticeEl.classList.toggle('notice-error', state.tone === 'error')
   noticeEl.hidden = false
   if (noticeTimer !== undefined) window.clearTimeout(noticeTimer)
@@ -264,10 +239,6 @@ function hideNotice(): void {
   noticeTextEl.textContent = ''
   noticeActionsEl.hidden = true
   noticeUnlockEl.hidden = true
-  noticeLinkEl.hidden = true
-  noticeLinkEl.removeAttribute('href')
-  noticeLinkEl.textContent = ''
-  noticeDismissButton.hidden = true
   noticeEl.classList.remove('notice-error')
 }
 
@@ -579,36 +550,6 @@ function keepMine(): void {
 
 reloadButton.addEventListener('click', reloadFromStorage)
 keepButton.addEventListener('click', keepMine)
-
-// ---------------------------------------------------------------------------
-// The move notice
-// ---------------------------------------------------------------------------
-
-/**
- * `window.sessionStorage` throws outright when site data is blocked, exactly
- * as `localStorage` does, so both the read and the write are guarded. A
- * browser that cannot remember the dismissal simply shows the notice again.
- */
-function readSessionFlag(key: string): string | null {
-  try {
-    return window.sessionStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function writeSessionFlag(key: string, value: string): void {
-  try {
-    window.sessionStorage.setItem(key, value)
-  } catch {
-    // Nothing to do: the notice comes back, which is the harmless direction.
-  }
-}
-
-noticeDismissButton.addEventListener('click', () => {
-  writeSessionFlag(MOVE_NOTICE_DISMISSED_KEY, '1')
-  hideNotice()
-})
 
 // ---------------------------------------------------------------------------
 // Filename
@@ -1073,13 +1014,6 @@ function aboutDiagnostics(): RuntimeDiagnostics {
 }
 
 createAboutDialog({ opener: aboutButton, diagnostics: aboutDiagnostics })
-
-// Last, so a real problem with this tab's storage outranks the move notice.
-// Any later notice replaces the move one; it returns on the next load of the
-// old hostname unless it was dismissed.
-if (shouldShowMoveNotice(window.location.hostname, readSessionFlag(MOVE_NOTICE_DISMISSED_KEY))) {
-  showNoticeState(MOVE_NOTICE)
-}
 
 if (!storageAvailable) {
   showNotice('This browser is blocking site data, so nothing will be saved on reload.', 'error')

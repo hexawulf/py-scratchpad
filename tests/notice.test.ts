@@ -6,13 +6,8 @@ import {
   CONFLICT_NOTICE,
   hasBareActions,
   isTransient,
-  MOVE_NOTICE,
-  MOVE_NOTICE_DISMISSED_KEY,
-  NEW_HOME_URL,
   type NoticeState,
-  OLD_HOSTNAME,
   RELOADED_NOTICE,
-  shouldShowMoveNotice,
 } from '../src/notice.ts'
 
 const STYLE = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8')
@@ -66,76 +61,5 @@ describe('a notice only hides itself when it is just reporting', () => {
 
   it('keeps a prompt up until the user chooses', () => {
     expect(isTransient(CONFLICT_NOTICE)).toBe(false)
-  })
-
-  it('keeps a dismissible notice up until the ✕ is clicked', () => {
-    expect(isTransient(MOVE_NOTICE)).toBe(false)
-  })
-})
-
-describe('the move notice', () => {
-  it('says what moved, that the code stays, and what to do about it', () => {
-    expect(MOVE_NOTICE.message).toBe(
-      'py-scratchpad has moved to py-scratchpad.com — code saved here stays here; Download your files to take them along.',
-    )
-    expect(MOVE_NOTICE.link).toEqual({ label: 'py-scratchpad.com', href: NEW_HOME_URL })
-    expect(MOVE_NOTICE.dismissible).toBe(true)
-    expect(hasBareActions(MOVE_NOTICE)).toBe(false)
-  })
-
-  it('shows on the old hostname when nothing was dismissed', () => {
-    expect(shouldShowMoveNotice(OLD_HOSTNAME, null)).toBe(true)
-  })
-
-  it('is case-insensitive about the hostname, as DNS is', () => {
-    expect(shouldShowMoveNotice('Python.PiApps.Dev', null)).toBe(true)
-  })
-
-  it('stays away once dismissed for this session', () => {
-    expect(shouldShowMoveNotice(OLD_HOSTNAME, '1')).toBe(false)
-  })
-
-  it('shows again when the stored flag is not the dismissal value', () => {
-    // Only the exact '1' counts as dismissed, so a stale or foreign value in
-    // that session key reads as "not dismissed" rather than hiding the notice.
-    expect(shouldShowMoveNotice(OLD_HOSTNAME, '0')).toBe(true)
-    expect(shouldShowMoveNotice(OLD_HOSTNAME, 'nonsense')).toBe(true)
-  })
-
-  it('never shows on the new home, its www, localhost or the LAN endpoint', () => {
-    for (const host of [
-      'py-scratchpad.com',
-      'www.py-scratchpad.com',
-      'localhost',
-      '127.0.0.1',
-      '192.0.2.10', // TEST-NET-1 (RFC 5737), standing in for a LAN address
-    ]) {
-      expect(shouldShowMoveNotice(host, null)).toBe(false)
-    }
-  })
-
-  it('does not move the old hostname off its own origin', () => {
-    // A redirect would hide everything saved at the old origin, which is the
-    // whole reason this notice exists instead of one.
-    expect(MAIN).not.toMatch(/location\.(replace|assign|href\s*=)/)
-  })
-
-  it('opens the link in a new tab with no reference back to this one', () => {
-    expect(MAIN).toMatch(/id="notice-link"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/)
-  })
-
-  it('remembers the dismissal in sessionStorage, not in the saved schema', () => {
-    expect(MOVE_NOTICE_DISMISSED_KEY).toBe('py-scratchpad:move-notice-dismissed')
-    expect(MAIN).toMatch(/sessionStorage\.setItem/)
-    expect(MAIN).not.toMatch(/localStorage\.setItem\(MOVE_NOTICE_DISMISSED_KEY/)
-  })
-
-  it('sizes its ✕ with two classes, so .icon-button cannot win on source order', () => {
-    const dismiss = STYLE.indexOf('.notice .notice-dismiss {')
-    const iconButton = STYLE.indexOf('.icon-button {')
-    expect(dismiss).toBeGreaterThan(-1)
-    expect(iconButton).toBeGreaterThan(-1)
-    // The weaker selector would need to come after; this one does not have to.
-    expect(dismiss).toBeLessThan(iconButton)
   })
 })

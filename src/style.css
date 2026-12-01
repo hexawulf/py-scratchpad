@@ -455,29 +455,6 @@ button:disabled {
   min-width: 0;
 }
 
-/* The move notice's link to the new home. Never the reason the bar wraps. */
-.notice-link {
-  flex: none;
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-/*
- * The ✕ that hides a dismissible notice for the rest of the session. It reuses
- * .icon-button for the circle and the hover fill, and only overrides the size.
- * Two classes, not one: `.icon-button` is declared further down this file, so
- * a single `.notice-dismiss` would lose the size to it on source order alone.
- */
-.notice .notice-dismiss {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-.notice .notice-dismiss svg {
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
 .notice-error {
   color: var(--error-fg);
   background: var(--error-bg);

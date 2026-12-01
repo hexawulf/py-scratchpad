@@ -74,8 +74,7 @@ test('loads with no console error and no CSP violation', async ({ page }) => {
   expect(csp).not.toContain('blob:')
   await expect(page.locator('#editor .cm-content')).toBeVisible()
 
-  // The move notice only belongs on python.piapps.dev, and nothing else should
-  // be in the bar on a clean load.
+  // Nothing should be in the bar on a clean load.
   await expect(page.locator('#notice')).toBeHidden()
   // No output panel before the first Run: the editor gets the whole height.
   await expect(page.locator('#output')).toBeHidden()
