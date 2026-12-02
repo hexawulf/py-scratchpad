@@ -5,7 +5,18 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- The image starts again. In 0.3.13, `apk upgrade` replaced the nginx.org build of nginx with Alpine's own
+  `nginx-1.30.8-r1` package, which has the same name and version. Alpine's build uses a different prefix and an
+  `nginx.conf` that loads `conf.d/` outside `http {}`, so the container exited at start. The upgrade now skips
+  nginx (`--ignore nginx`), and the build runs `nginx -t`, so a config that cannot load fails the build.
+
 ## [0.3.13] - 2026-12-02
+
+> **Do not use the 0.3.13 image.** The container exits at start (see 0.3.14). It was never deployed.
+
 
 ### Security
 - `ws` 8.22.0 → 8.23.1 (GHSA-37g9-w4hg-h9qr). It comes in through `pyodide`.
