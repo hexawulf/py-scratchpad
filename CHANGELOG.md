@@ -5,7 +5,7 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.13] - 2026-12-02
 
 ### Security
 - `ws` 8.22.0 → 8.23.1 (GHSA-37g9-w4hg-h9qr). It comes in through `pyodide`.
@@ -161,6 +161,7 @@ Tagged, but the release Trivy gate blocked publication on the nginx CVEs fixed i
 - Multi-stage `node`/`nginx` Docker image with strict CSP, security headers, read-only rootfs Docker Compose configuration, and multi-arch (`linux/amd64`, `linux/arm64`) GitHub Actions CI and release workflows with SHA-pinned actions, SBOM, and provenance attestations.
 - MIT license and Docker Hub overview documentation.
 
+[0.3.13]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.12...v0.3.13
 [0.3.12]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.11...v0.3.12
 [0.3.11]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.10...v0.3.11
 [0.3.10]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.9...v0.3.10
