@@ -37,7 +37,11 @@ FROM nginx:1.30.8-alpine3.24-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f
 # The nginx tag is rebuilt upstream only now and then, so pull in Alpine's
 # security fixes at build time. release.yml's Trivy gate fails a release on a
 # fixable CRITICAL; 0.3.5 shipped with brotli-libs CVE-2026-111497 unpatched.
-RUN apk upgrade --no-cache
+# --ignore nginx: Alpine's main repo now carries its own nginx-1.30.8-r1, and a
+# plain upgrade swaps the nginx.org build for it (different binary, prefix
+# /var/lib/nginx and an nginx.conf that includes conf.d outside http {}). That
+# broke 0.3.13: the container exited at start. nginx updates come from the tag.
+RUN apk upgrade --no-cache --ignore nginx
 ARG VERSION=dev
 ARG REVISION=unknown
 
@@ -52,4 +56,6 @@ LABEL org.opencontainers.image.title="py-scratchpad" \
 # that sets a header has to include the snippet again.
 COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# Fail the build, not the deploy, if the config does not load.
+RUN nginx -t
 COPY --from=build /app/dist /usr/share/nginx/html
