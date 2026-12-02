@@ -27,7 +27,7 @@ Source, issues and docs: **[github.com/hexawulf/py-scratchpad](https://github.co
 
 ```sh
 docker run -d --name py-scratchpad --restart unless-stopped \
-  -p 8080:80 0xwulf/py-scratchpad:0.3.13
+  -p 8080:80 0xwulf/py-scratchpad:0.3.14
 ```
 
 Then open `http://<host>:8080/`. That is the whole setup: no data directory to
@@ -40,7 +40,7 @@ writable paths:
 docker run -d --name py-scratchpad --restart unless-stopped \
   -p 8080:80 --read-only \
   --tmpfs /var/cache/nginx --tmpfs /var/run --tmpfs /tmp \
-  0xwulf/py-scratchpad:0.3.13
+  0xwulf/py-scratchpad:0.3.14
 ```
 
 ## Docker Compose
@@ -48,7 +48,7 @@ docker run -d --name py-scratchpad --restart unless-stopped \
 ```yaml
 services:
   py-scratchpad:
-    image: 0xwulf/py-scratchpad:0.3.13 # pin a release; :latest also exists
+    image: 0xwulf/py-scratchpad:0.3.14 # pin a release; :latest also exists
     container_name: py-scratchpad
     restart: unless-stopped
     ports:
@@ -85,7 +85,7 @@ docker compose up -d
 
 | Tag      | Meaning                                         |
 | -------- | ----------------------------------------------- |
-| `X.Y.Z`  | one exact release, e.g. `0.3.13`                |
+| `X.Y.Z`  | one exact release, e.g. `0.3.14`                |
 | `X.Y`    | the newest patch release of that minor line     |
 | `latest` | the newest release (pre-releases never move it) |
 
@@ -203,8 +203,10 @@ conflicting headers.
 
 ## Changelog
 
-- **0.3.13** — dependency security update: `ws` 8.23.1 (GHSA-37g9-w4hg-h9qr) and `cross-spawn`
-  7.1.2. No functional changes.
+- **0.3.14** — the 0.3.13 security update (`ws` 8.23.1, `cross-spawn` 7.1.2) in an image that starts:
+  the build keeps the nginx.org nginx through `apk upgrade` and checks the config with `nginx -t`.
+- **0.3.13** — **do not use**: the container exits at start (Alpine's nginx package replaced the
+  nginx.org build). Use 0.3.14.
 - **0.3.12** — security hardening from a full audit (no critical or high findings). Strict checks
   on every page↔worker message and a private reply channel; output and `input()` prompts capped
   on both sides; stricter filename handling and a 2 MiB limit on opened files; nginx answers only
