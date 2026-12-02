@@ -5,6 +5,12 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- `ws` 8.22.0 → 8.23.1 (GHSA-37g9-w4hg-h9qr). It comes in through `pyodide`.
+- Dev only: `cross-spawn` 7.0.6 → 7.1.2 (GHSA-ghv9-86vm-4v8m, used by eslint). `npm audit`: 0 vulnerabilities.
+
 ## [0.3.12] - 2026-11-25
 
 ### Security
