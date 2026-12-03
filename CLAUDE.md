@@ -13,7 +13,7 @@ Separate repo from the parent python-learner; its tutoring rules don't apply her
 - `Cross-Origin-Opener-Policy: same-origin` + `Cross-Origin-Embedder-Policy: require-corp` are load-bearing, not hardening: they give the page `SharedArrayBuffer`, which Stop's interrupt buffer and the synchronous `input()` bridge are built on. They live in `docker/security-headers.conf` and in the Vite plugin's dev/preview middleware, so dev behaves like prod. Everything must still work without them — that is the Program-input fallback.
 - Pin exact dependency versions; commit package-lock.json.
 - Run `npm run lint && npm test && npm run build` before saying a change is done. Anything touching `docker/nginx.conf`, the staged runtime files or the headers also needs `npm run test:e2e:image` — `vite preview` types `.mjs` as JavaScript and nginx does not, which is how 0.3.0 shipped with every Run broken.
-- Deploy target: the production host's clone of this repo, container `py-scratchpad` (host, path and port are in [docs/DEPLOY.md](docs/DEPLOY.md) §2). That directory is also the **only source clone** (no clone on a workstation): work, release and deploy all happen there. Never run `docker-compose.dev.yml` in it (it would replace the live container); use `npm run test:e2e:image`. One vhost on the edge nginx proxies it: `py-scratchpad.com` (apex + www). The original `python.piapps.dev` was retired 2026-11-25 (vhost, DNS and its cache rule removed); the move notice in `src/notice.ts` is now dead code.
+- Deploy target: the production host's deploy directory, container `py-scratchpad` (host, path and port are in [docs/DEPLOY.md](docs/DEPLOY.md) §2). Work happens in a **separate working clone** on the same host, never in the deploy directory: there you only `git pull --ff-only` on `main` after a release (it holds the `docker-compose.yml` production runs from). Never run `docker-compose.dev.yml` in it (it would replace the live container); use `npm run test:e2e:image`. One vhost on the edge nginx proxies it: `py-scratchpad.com` (apex + www). The original `python.piapps.dev` was retired 2026-11-25 (vhost, DNS and its cache rule removed); the move notice in `src/notice.ts` is now dead code.
 
 ## House rules
 
@@ -25,9 +25,9 @@ Homelab conventions (0xWulf's standard, see the `hexawulf-homelab` skill):
 - One step at a time, each with a verification checkpoint. Never overwrite without a backup
   (`~/backups/<name>.bak_YYYYMMDD_HHMMSS`) or a diff summary first.
 - `git add` by explicit path — never `-A`, never `.`. No force-push, no history rewrite.
-- **Commits are signed and made by the operator.** Claude never runs `git commit`, `git tag` or
-  `git push`. **If a git commit, tag or push is refused by the permission classifier, stop and
-  print the exact commands** for the operator to paste into a real terminal.
+- **Commits and tags are signed.** Claude may run `git commit`, `git tag` and `git push` (branches, PRs, release
+  tags) when the operator asks for the work or the release ("ship it"). Changes to `main` go through a PR with
+  green required checks. Never move or delete a pushed tag: a broken release gets a new patch version.
 
 Release flow: one `npm run lint && npm test && npm run build` gate, then the full runbook in
 [docs/DEPLOY.md](docs/DEPLOY.md) — §1 cuts the release (version bump, signed commit, CI, signed

@@ -54,10 +54,11 @@ any working directory.
 
 ## 1. Cutting a release
 
-Run on $APP_HOST, in `~/bots/py-scratchpad`. That directory is both the
-**only source clone** and the deploy directory: the repo's `docker-compose.yml`
-is the file the production container runs from. No source clone lives on a
-workstation (moved off $WORKSTATION 2026-11-21).
+Run on $APP_HOST, in the **working clone** (a separate clone of this repo,
+not the deploy directory). The deploy directory `~/bots/py-scratchpad` is
+pull-only: its `docker-compose.yml` is the file the production container runs
+from, and it only moves with `git pull --ff-only` on `main` (§2.1). No source
+clone lives on a workstation.
 
 **1.1 Pass the local gate.**
 
@@ -600,10 +601,10 @@ curl -s -o /dev/null -w '%{http_code}\n' https://py-scratchpad.com/does-not-exis
 - **`*.py-scratchpad.com` is a wildcard A record** on that zone, pointing at the same WAN IP.
   No vhost claims those names and the certificate does not cover them, so any unused
   subdomain returns Cloudflare 525. Harmless, but it is not a feature.
-- **$APP_HOST holds the only source clone** (since 2026-11-21), and it is also the
-  deploy directory: `~/bots/py-scratchpad/docker-compose.yml` is the
-  file production runs from, so `git pull` there is what moves the pinned tag
-  (§2.1). Never run `docker-compose.dev.yml` in it (§3).
+- **$APP_HOST holds the working clone and the deploy directory, separately.**
+  `~/bots/py-scratchpad/docker-compose.yml` is the file production runs from,
+  so `git pull` there is what moves the pinned tag (§2.1); nobody edits code in
+  it. Never run `docker-compose.dev.yml` in it (§3).
 - **Base images are pinned by exact tag and digest** in the `Dockerfile`
   (`node:22.23.5-alpine3.24` and `nginx:1.30.8-alpine3.24-slim`), so Dependabot
   can open update PRs automatically and tags cannot silently drift.
