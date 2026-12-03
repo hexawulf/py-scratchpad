@@ -5,6 +5,12 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- The About dialog now links the release notes (CHANGELOG) alongside the repo,
+  Docker Hub, spec and licence links.
+
 ## [0.3.14] - 2026-12-02
 
 ### Fixed

@@ -202,6 +202,10 @@ describe('LINKS', () => {
       expect(link.label).not.toBe('')
     }
   })
+
+  it('link the release notes (CHANGELOG)', () => {
+    expect(LINKS.some((link) => link.href.endsWith('/CHANGELOG.md'))).toBe(true)
+  })
 })
 
 describe('CONTACT', () => {
