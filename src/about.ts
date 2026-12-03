@@ -26,6 +26,7 @@ export interface AboutLink {
 
 export const LINKS: readonly AboutLink[] = [
   { label: 'GitHub repository', href: REPO },
+  { label: 'Release notes (CHANGELOG)', href: `${REPO}/blob/main/CHANGELOG.md` },
   { label: 'Docker Hub', href: 'https://hub.docker.com/r/0xwulf/py-scratchpad' },
   { label: 'Technical spec', href: `${REPO}/blob/main/docs/PLAN.md` },
   { label: 'Licence: MIT', href: `${REPO}/blob/main/LICENSE` },
