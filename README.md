@@ -155,6 +155,8 @@ npm run lint            # eslint
 npm test                # vitest units, including the Python runner in Pyodide under Node
 npm run test:e2e        # one headless-Chromium smoke test against npm run preview
 npm run test:e2e:image  # the same suite against the built container image (nginx)
+npm run test:e2e:live   # the same suite against the live https://py-scratchpad.com
+                        # (read-only: it only writes the test browser's own localStorage)
 npm run screenshots     # retake this README's images (needs a build first)
 ```
 

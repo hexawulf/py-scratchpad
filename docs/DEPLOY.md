@@ -291,6 +291,13 @@ proves Stop's interrupt and interactive `input()` will work. `false` means a
 header was dropped, duplicated or rewritten between the container and the
 browser — **widen nothing in the CSP to compensate**; find the header.
 
+The same check, as a repeatable read-only suite (it only writes the test
+browser's own `localStorage`, never the site), from any clone:
+
+```
+npm run test:e2e:live
+```
+
 ---
 
 ## 3. Local development build
