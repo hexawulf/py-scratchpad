@@ -70,6 +70,9 @@ export function baseExtensions(onRun?: () => void): Extension[] {
     // Tab indents by one indent unit, i.e. four spaces. Shift-Tab outdents.
     keymap.of([indentWithTab]),
     EditorView.lineWrapping,
+    // The contenteditable gets role="textbox" from CodeMirror; name it, or
+    // screen readers announce an unnamed field (axe: aria-input-field-name).
+    EditorView.contentAttributes.of({ 'aria-label': 'Python editor' }),
   ]
 }
 
