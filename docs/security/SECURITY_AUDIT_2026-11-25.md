@@ -596,3 +596,54 @@ None. Zero Phase 1 findings were rejected outright as false positives; 19 overla
 - **`npm run build` (`tsc && vite build`):** Post-fix clean build (exit 0).
 - **`npm run test:e2e` (Playwright vs `vite preview` with production CSP):** Post-fix `15/15 passed` (exit 0).
 - **`npm run test:e2e:image` (Playwright vs hardened `nginx:1.30.8-alpine3.24-slim` container):** Post-fix `15/15 passed` + 6 Pyodide Content-Types + 6 `no-transform` Cache-Controls + `POST / -> 405 (no-store, no-transform)` + `GET /.env -> 404 (no-store, no-transform)` (exit 0).
+
+---
+
+## Follow-up 2026-12-03 — audit file vs `main` (f8acfa1, v0.3.14)
+
+Added by an unattended review run; earlier sections are unchanged. Every
+"Fixed on branch … pending operator signed commit" finding was checked against
+`main` at `f8acfa1` (the 0.3.12 merge #8 shipped them). Line numbers are `main`
+unless noted. Repo-settings items were checked read-only with `gh api` on
+2026-12-03.
+
+| Finding | On main? | Where (path:line on f8acfa1) |
+|---|---|---|
+| LOGIC-002 worker-event validation + private reply port | YES | `src/protocol.ts:162 parseWorkerEvent`, `src/protocol.ts:212 parseWorkerRequest`, `src/runner.ts:119` main-thread limiter, `src/runner.ts:179 MessageChannel`, `src/pyodide.worker.ts:61-64,206` |
+| API-002 prompt cap | YES | `src/output.ts:206 PROMPT_MAX_CHARS=512`, `src/output.ts:217` |
+| LOGIC-003 tabsync/schema state machine | YES | `src/main.ts:503` live-raw backup, `src/main.ts:444` `paused: savingPaused()`, `src/main.ts:260,457` conflict notice restored, `src/main.ts:625` open race guard |
+| SECRETS-001 .dockerignore / explicit COPY | YES | `.dockerignore` excludes `.env*`, `docker-compose*.yml*`, `*.bak*`; `Dockerfile:28-33` explicit COPYs |
+| DEPS-002 digest-pinned FROM | YES | `Dockerfile:15` node, `Dockerfile:36` nginx (both `@sha256:`) |
+| DEPS-003 npm audit in CI + Dependabot setting | YES (code) / YES (setting now `enabled`) | `.github/workflows/ci.yml:46` |
+| DEPS-004 ignore-scripts | YES | `.npmrc` `ignore-scripts=true`, `ci.yml:43`, `Dockerfile:26` |
+| CONTAINERS-002/004 compose hardening | YES | `docker-compose.yml` cap_drop ALL + cap_add, `security_opt`, `pids_limit`, noexec tmpfs |
+| INFRA-002 edge template | YES (repo; edge install is the operator gate) | `docs/nginx/py-scratchpad.com:83` `client_max_body_size 1k`, `:85` dotfile regex, `:90` `limit_except`, `:100` `proxy_buffering on` |
+| CICD-001/004 both-arch scan, no socket/secrets in scan | YES | `release.yml` scan job: `amd64.tar`/`arm64.tar` via `--input` (`:132,:147,:180-181`), gate `:213`, publish separate `:228` `environment: release` |
+| CICD-007/008/009 | YES | TAG via `env:` in tag job; sarif `if: !cancelled() && outcome == success`; no schedule branch |
+| INJECTION-001 indexUrl guard | YES | `src/protocol.ts:36 INDEX_URL_PATTERN`, `:212` |
+| INJECTION-002 file cap + open race | YES | `src/files.ts:39 MAX_OPEN_FILE_BYTES`, `src/main.ts:625 openRequestId` |
+| INJECTION-003/004 filename sanitizing incl. storage | YES | `src/files.ts:67 sanitizeFilename`, `src/storage.ts:204` |
+| INJECTION-006 e2e-image.sh argv | YES | `scripts/e2e-image.sh:86 process.argv[1]` |
+| LOGIC-004 runner.py hygiene | YES | `src/runner.py` linecache eviction, sys-stream restore, iterative frame strip (shipped in 0.3.12) |
+| WEB-002/004/005 headers + preview CSP | YES | `docker/security-headers.conf:25` CSP (`worker-src 'self'`, `form-action 'none'`), `:27,29,32`; `build/pyodide.ts:142,183,230` preview mirrors prod headers |
+| AUTHZ-001/002 405 + dotfiles | YES | `docker/nginx.conf:32` 1k body, `:51,:60` `@method_not_allowed`, dotfile location; `build/pyodide.ts` method guard |
+| CONTAINERS-006 alpine-slim | YES | `Dockerfile:36` |
+| INFRA-007 mktemp staging | YES | `docs/DEPLOY.md` §6.2 `mktemp` in `0700 ~/tmp` |
+| SECRETS-003/004/005 placeholders, .gitignore backups | YES | `docs/DEPLOY.md` `<acme-account-id>`; `$APP_HOST` placeholders throughout; `.gitignore` `docker-compose.yml.bak-*` |
+| DEPS-001 base versions | YES | `Dockerfile:15,36` node 22.23.5 / nginx 1.30.8 |
+
+### Manual / Deferred items — status on 2026-12-03 (read-only checks)
+
+| Finding | Status | Exact command / action for the operator |
+|---|---|---|
+| CICD-002 tag ruleset + release environment + signatures | **DONE** | ruleset `protect-release-tags` (refs/tags/v*: creation/update/deletion/non-FF blocked) and `protect-main` with `required_signatures` + `required_status_checks: [Test]` are active; environment `release` exists (`gh api repos/hexawulf/py-scratchpad/rulesets`) |
+| CICD-003 required status check `Test` | **DONE** | same ruleset, see above |
+| DEPS-003 Dependabot security updates | **DONE** | `security_and_analysis.dependabot_security_updates.status == "enabled"` |
+| CICD-011 secret-scanning toggles, delete_branch_on_merge | **OPEN** | `gh api -X PATCH repos/hexawulf/py-scratchpad -f secret_scanning_validity_checks=enabled -f secret_scanning_non_provider_patterns=enabled -f delete_branch_on_merge=true` |
+| SECRETS-002 origin IP in git history + stale branch | **OPEN** (not code-fixable) | delete stale branch: `gh api -X DELETE repos/hexawulf/py-scratchpad/git/refs/heads/fix/2026-11-13-medium-bugs`; restrict origin TCP 80/443 to CDN IP ranges (or Authenticated Origin Pulls) on the edge firewall; optionally rotate the origin WAN IP |
+| INFRA-001 HSTS, CRYPTO-002 edge TLS/XFF | **OPEN** (edge/CDN, operator gate) | check Cloudflare zone HSTS for py-scratchpad.com; inspect global edge nginx TLS settings per `docs/DEPLOY.md` §6 |
+| CONTAINERS-001 non-root port 8080 | **DEFERRED** (breaking; future major) | — |
+| DEPS-005, DEPS-006, LOGGING-001, CONTAINERS-008, CICD-010, CRYPTO-003 | **DEFERRED** (Info, below fix threshold) | optional: `access_log off; error_log /dev/stderr warn;` in `docker/nginx.conf`; Dockerfile `HEALTHCHECK`; purge button for `:corrupt-*` copies |
+
+No Critical or High findings are open; every code finding from the 2026-11-25
+audit is present on `main` at `f8acfa1`.
