@@ -207,7 +207,7 @@ async function typeSource(page: Page, lines: string[]): Promise<void> {
 async function openScratchpad(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await page.goto('/')
   await expect(page.locator('#editor .cm-content')).toBeVisible()
-  // Nothing in the bar: the move notice belongs on python.piapps.dev only.
+  // Nothing in the bar on a clean load.
   await expect(page.locator('#notice')).toBeHidden()
 
   for (let step = 0; step < FONT_STEPS; step += 1) await page.locator('#font-larger').click()
