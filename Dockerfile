@@ -41,7 +41,16 @@ FROM nginx:1.30.8-alpine3.24-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f
 # plain upgrade swaps the nginx.org build for it (different binary, prefix
 # /var/lib/nginx and an nginx.conf that includes conf.d outside http {}). That
 # broke 0.3.13: the container exited at start. nginx updates come from the tag.
-RUN apk upgrade --no-cache --ignore nginx
+#
+# APK_REFRESH busts this layer's build cache: CI passes
+# APK_REFRESH=${{ github.run_id }} on every image build, so the GHA cache
+# (cache-from: type=gha) can never hand back an older, unpatched upgrade —
+# the stale-cache pattern that shipped outdated busybox/OpenSSL in another
+# app. Default "local" for plain local builds. The web bundle in stage 1 stays
+# byte-reproducible via SOURCE_DATE_EPOCH whatever this is set to; only the
+# OS-package layer is keyed on it.
+ARG APK_REFRESH=local
+RUN echo "apk upgrade (refresh: ${APK_REFRESH})" && apk upgrade --no-cache --ignore nginx
 ARG VERSION=dev
 ARG REVISION=unknown
 

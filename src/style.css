@@ -11,7 +11,10 @@
   --bg: #1e1e2e;
   --surface: #181825;
   --fg: #cdd6f4;
-  --muted: #7f849c;
+  /* Lighter than #7f849c: that one is 4.4:1 on --bg, below the 4.5:1 AA
+     threshold for the About dialog's small muted text (axe: color-contrast).
+     #9399b2 is 5.8:1 on --bg and 6.1:1 on --surface. */
+  --muted: #9399b2;
   --border: #313244;
   --accent: #14b8a6;
   /* The Run button is the one filled control: teal fill, near-black text (5.8:1). */
@@ -37,9 +40,14 @@
   --bg: #ffffff;
   --surface: #f2f3f7;
   --fg: #24273a;
-  --muted: #6c6f85;
+  /* Darker than #6c6f85: that one is 4.4:1 on --surface (the toolbar), below
+     the 4.5:1 AA threshold for the brand (axe: color-contrast). 5.6:1 here. */
+  --muted: #5c5f77;
   --border: #d4d6e0;
-  --accent: #0d9488;
+  /* Darker than #0d9488: as link text on white that is 3.7:1, below the 4.5:1
+     AA threshold (axe: color-contrast). #0f766e is 5.5:1 and still the same
+     teal family. */
+  --accent: #0f766e;
   /* One step darker than the accent, so white text clears 4.5:1 (5.5:1). */
   --primary-bg: #0f766e;
   --primary-fg: #ffffff;

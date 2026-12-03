@@ -274,8 +274,15 @@ function hideNotice(): void {
 function applyTheme(): void {
   document.documentElement.dataset.theme = theme
   themeButton.textContent = theme === 'dark' ? '☾ Dark' : '☀ Light'
-  themeButton.title = `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`
-  themeButton.setAttribute('aria-label', themeButton.title)
+  // WCAG 2.5.3 label-in-name: the accessible name must contain the visible
+  // text ("Dark"/"Light"), so it leads with the current theme and says what
+  // the button does.
+  const other = theme === 'dark' ? 'light' : 'dark'
+  themeButton.title = `Switch to ${other} theme`
+  themeButton.setAttribute(
+    'aria-label',
+    `${theme === 'dark' ? 'Dark' : 'Light'} theme — switch to ${other}`,
+  )
 }
 
 function applyFontSize(): void {

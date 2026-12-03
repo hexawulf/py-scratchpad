@@ -1,7 +1,7 @@
 {
   "name": "py-scratchpad",
   "private": true,
-  "version": "0.3.14",
+  "version": "0.4.0",
   "type": "module",
   "description": "Browser-only Python scratchpad: CodeMirror 6 editor, localStorage autosave, no backend.",
   "license": "MIT",
@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:image": "bash scripts/e2e-image.sh",
+    "test:e2e:live": "PY_SCRATCHPAD_BASE_URL=https://py-scratchpad.com playwright test",
     "screenshots": "playwright test --config=playwright.screenshots.config.ts"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
+    "axe-core": "4.14.1",
     "eslint": "10.15.0",
     "globals": "17.14.0",
     "typescript": "6.0.3",

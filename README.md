@@ -13,7 +13,7 @@ there is nothing to upload it to: the deployed site is static files behind nginx
 Python interpreter is WebAssembly served from the same origin.
 
 **Live at <https://py-scratchpad.com>** (`www` redirects to the apex). The current release is
-**0.3.14**.
+**0.4.0**.
 
 ![The py-scratchpad editor on its dark theme, filename hello.py, in REPL echo mode. The buffer
 holds bare arithmetic expressions, a celsius() function and a for loop; the output panel below
@@ -100,7 +100,7 @@ The image is on Docker Hub as
 
 ```sh
 docker run -d --name py-scratchpad --restart unless-stopped \
-  -p 8080:80 0xwulf/py-scratchpad:0.3.14
+  -p 8080:80 0xwulf/py-scratchpad:0.4.0
 ```
 
 Then open `http://<host>:8080/`. There is no data directory to create and nothing to configure.
@@ -108,7 +108,7 @@ Then open `http://<host>:8080/`. There is no data directory to create and nothin
 ```yaml
 services:
   py-scratchpad:
-    image: 0xwulf/py-scratchpad:0.3.14 # pin a release; :latest also exists
+    image: 0xwulf/py-scratchpad:0.4.0 # pin a release; :latest also exists
     container_name: py-scratchpad
     restart: unless-stopped
     ports:
@@ -131,7 +131,7 @@ documentation; [docs/DEPLOY.md](docs/DEPLOY.md) is the release and deploy runboo
 
 ## Status
 
-0.3.14 is the current release and is what py-scratchpad.com serves. v0.1 was the editor, autosave
+0.4.0 is the current release and is what py-scratchpad.com serves. v0.1 was the editor, autosave
 and import/export; **v0.3 added the Run button** ([docs/PLAN.md](docs/PLAN.md) §9 step 7), and
 was taken before v0.2 because running code is what the editor was wanted for. **v0.2 —
 multi-file and zip export — is not built**: there is one buffer, and that is all there is.
@@ -155,6 +155,8 @@ npm run lint            # eslint
 npm test                # vitest units, including the Python runner in Pyodide under Node
 npm run test:e2e        # one headless-Chromium smoke test against npm run preview
 npm run test:e2e:image  # the same suite against the built container image (nginx)
+npm run test:e2e:live   # the same suite against the live https://py-scratchpad.com
+                        # (read-only: it only writes the test browser's own localStorage)
 npm run screenshots     # retake this README's images (needs a build first)
 ```
 
@@ -208,6 +210,11 @@ npm run build && sha256sum dist/assets/*.js    # the same hashes, and the same f
 The image has no `.git` (`.dockerignore`), so `release.yml` passes the tagged commit's timestamp
 as a `SOURCE_DATE_EPOCH` build arg. A plain local `docker build` without it shows the version
 with no month, which is the honest answer rather than the time of the build.
+
+The image's OS-package layer is deliberately **not** keyed on the source: the `apk upgrade` step
+takes an `APK_REFRESH` build arg that CI sets to `${{ github.run_id }}` on every build, so a
+cached build layer can never ship a stale Alpine security upgrade. Only `dist/` is
+byte-reproducible; the OS packages are always taken fresh at build time.
 
 ## Layout
 

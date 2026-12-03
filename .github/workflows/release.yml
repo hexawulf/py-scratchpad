@@ -134,6 +134,7 @@ jobs:
             VERSION=${{ steps.meta.outputs.version }}
             REVISION=${{ steps.rev.outputs.sha }}
             SOURCE_DATE_EPOCH=${{ steps.rev.outputs.epoch }}
+            APK_REFRESH=${{ github.run_id }}
           pull: true
           cache-from: type=gha
 
@@ -148,6 +149,7 @@ jobs:
             VERSION=${{ steps.meta.outputs.version }}
             REVISION=${{ steps.rev.outputs.sha }}
             SOURCE_DATE_EPOCH=${{ steps.rev.outputs.epoch }}
+            APK_REFRESH=${{ github.run_id }}
           pull: true
           cache-from: type=gha
 
@@ -228,6 +230,10 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      id-token: write        # artifact attestation of the pushed image
+      attestations: write    # artifact attestation of the pushed image
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - name: Check out the tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -271,6 +277,7 @@ jobs:
       # stage is $BUILDPLATFORM-pinned, so dist/ is built once natively rather
       # than a second time under arm64 emulation.
       - name: Build and push
+        id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -282,7 +289,107 @@ jobs:
             VERSION=${{ steps.meta.outputs.version }}
             REVISION=${{ steps.rev.outputs.sha }}
             SOURCE_DATE_EPOCH=${{ steps.rev.outputs.epoch }}
+            APK_REFRESH=${{ github.run_id }}
           sbom: true
           provenance: mode=max
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # GitHub artifact attestation of the pushed multi-arch index: subject is
+      # the Docker Hub image, pushed to the registry, so `gh attestation
+      # verify oci://docker.io/0xwulf/py-scratchpad@<digest>` works afterwards.
+      - name: Attest the pushed image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: index.docker.io/0xwulf/py-scratchpad
+          subject-digest: "${{ steps.push.outputs.digest }}"
+          push-to-registry: true
+
+  release:
+    name: GitHub release
+    needs: [tag, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # create the release and upload its assets
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.tag.outputs.ref }}
+          persist-credentials: false
+
+      - name: Release notes from the CHANGELOG
+        env:
+          TAG: ${{ needs.tag.outputs.tag }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          ver="${TAG#v}"
+          # prefix-matching awk: the heading may carry " - <date>"; the section must be non-empty
+          notes=$(awk -v ver="$ver" '
+            index($0, "## [" ver "]") == 1 { in_section = 1; next }
+            in_section && /^## \[/ { in_section = 0 }
+            in_section { print }
+          ' CHANGELOG.md)
+          if [ -z "$(printf '%s' "$notes" | tr -d '[:space:]')" ]; then
+            echo "::error::CHANGELOG.md has no non-empty section for $ver"
+            exit 1
+          fi
+          {
+            echo "## What's new in $ver"
+            echo
+            printf '%s\n' "$notes"
+            echo
+            echo "---"
+            echo
+            echo "## Container image"
+            echo
+            echo "- Image: \`0xwulf/py-scratchpad:$ver\` (multi-arch: linux/amd64, linux/arm64)"
+            echo "- Digest: \`$DIGEST\`"
+            echo "- SBOM and checksums are attached to this release as assets; the image is attested (\`gh attestation verify\`)."
+            echo
+            echo '```'
+            echo "docker pull 0xwulf/py-scratchpad:$ver"
+            echo '```'
+          } > notes.md
+
+      # The SPDX SBOMs BuildKit attached to the image, pulled back out of the
+      # registry by the pushed digest (not the tag) so they can ship as release
+      # assets: one document per architecture.
+      - name: Extract the image SBOMs (SPDX, linux/amd64 + linux/arm64)
+        env:
+          TAG: ${{ needs.tag.outputs.tag }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          ver="${TAG#v}"
+          for arch in amd64 arm64; do
+            file="py-scratchpad-$ver-linux-$arch.spdx.json"
+            docker buildx imagetools inspect "0xwulf/py-scratchpad@$DIGEST" --format '{{json .SBOM}}' \
+              | jq --arg p "linux/$arch" '.[$p].SPDX' > "$file"
+            test -s "$file"
+            jq -e '.SPDXID == "SPDXRef-DOCUMENT"' "$file" >/dev/null
+          done
+
+      - name: SHA256SUMS
+        env:
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          ver="${TAG#v}"
+          sha256sum "py-scratchpad-$ver-linux-amd64.spdx.json" "py-scratchpad-$ver-linux-arm64.spdx.json" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          ver="${TAG#v}"
+          assets=("py-scratchpad-$ver-linux-amd64.spdx.json" "py-scratchpad-$ver-linux-arm64.spdx.json" "SHA256SUMS")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # republishing an existing tag (workflow_dispatch): refresh notes, replace assets
+            gh release edit "$TAG" --title "py-scratchpad $TAG" --notes-file notes.md
+            gh release upload "$TAG" --clobber "${assets[@]}"
+          else
+            gh release create "$TAG" --verify-tag --title "py-scratchpad $TAG" \
+              --notes-file notes.md "${assets[@]}"
+          fi

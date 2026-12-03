@@ -5,6 +5,45 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-03
+
+### Added
+- Release workflow: the pushed multi-arch image index is attested with GitHub artifact
+  attestation (`actions/attest-build-provenance`, `push-to-registry: true`, only the publish
+  job gets `id-token: write` + `attestations: write`), so `gh attestation verify` works for new
+  tags. Every GitHub release is now created from `CHANGELOG.md` with the SPDX SBOM and
+  `SHA256SUMS` as assets (title style unchanged: `py-scratchpad vX.Y.Z`).
+- CI runs a release-workflow contract test (`scripts/release-workflow.test.mjs`) that pins the
+  guarantees above plus tag-gating, least privilege, SHA-pinned actions,
+  `persist-credentials: false`, `APK_REFRESH` on every image build, and the both-architecture
+  Trivy gate.
+- `npm run test:e2e:live`: the Playwright smoke suite against the live
+  `https://py-scratchpad.com` (read-only — it writes only the test browser's own
+  `localStorage`), so the production serving path can be re-checked any time.
+- The About dialog now links the release notes (CHANGELOG) alongside the repo,
+  Docker Hub, spec and licence links.
+- CI builds the image on every pull request and runs the Trivy vulnerability
+  policy on it (fixable CRITICAL fails the PR; HIGH goes to the job summary and
+  the Security tab), with `APK_REFRESH=${{ github.run_id }}` so the apk-upgrade
+  layer is never served stale from the build cache.
+- `tests/e2e/a11y.spec.ts`: axe-core (pinned devDependency) run with the WCAG
+  2.1 A/AA tags on both themes at 1440px and 390px, plus the About dialog, and
+  geometry assertions that every toolbar control's bounding box is inside the
+  viewport at 390px with an `elementFromPoint` hit-test on Run.
+
+### Changed
+- Dockerfile: the `apk upgrade` layer takes an `APK_REFRESH` build arg (CI passes
+  `${{ github.run_id }}` on every image build), so a cached build layer can never ship a stale
+  OS package upgrade. The web bundle stays byte-reproducible via `SOURCE_DATE_EPOCH`.
+
+### Fixed
+- Accessibility (found by the new axe run): the CodeMirror editor now has an
+  accessible name (`aria-label`), the theme toggle's accessible name contains
+  its visible label (WCAG 2.5.3), and three contrast fixes — light-theme
+  `--muted` 4.4:1 → 5.6:1 on the toolbar, dark-theme `--muted` 4.4:1 → 5.8:1
+  on the page background, light-theme link `--accent` 3.7:1 → 5.5:1 on white.
+  Colour identity unchanged (same teal family, slightly deeper shades).
+
 ## [0.3.14] - 2026-12-02
 
 ### Fixed
@@ -172,6 +211,7 @@ Tagged, but the release Trivy gate blocked publication on the nginx CVEs fixed i
 - Multi-stage `node`/`nginx` Docker image with strict CSP, security headers, read-only rootfs Docker Compose configuration, and multi-arch (`linux/amd64`, `linux/arm64`) GitHub Actions CI and release workflows with SHA-pinned actions, SBOM, and provenance attestations.
 - MIT license and Docker Hub overview documentation.
 
+[0.4.0]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.14...v0.4.0
 [0.3.14]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.13...v0.3.14
 [0.3.13]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.12...v0.3.13
 [0.3.12]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.11...v0.3.12

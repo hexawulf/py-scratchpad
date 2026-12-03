@@ -153,6 +153,20 @@ docker buildx imagetools inspect 0xwulf/py-scratchpad:0.1.1
 expected. The workflow also moves `:X.Y` and `:latest`; $APP_HOST pins the full
 `:X.Y.Z` regardless, so nothing on the host floats.
 
+**1.8 Verify the release artifacts.** The pushed image index is attested and
+the GitHub release carries the SBOM and `SHA256SUMS` as assets:
+
+```
+DIG=$(docker buildx imagetools inspect 0xwulf/py-scratchpad:0.1.1 --format '{{.Manifest.Digest}}')
+gh attestation verify "oci://docker.io/0xwulf/py-scratchpad@${DIG}" --repo hexawulf/py-scratchpad
+gh release view v0.1.1 --repo hexawulf/py-scratchpad --json assets --jq '.assets[].name'   # SBOM + SHA256SUMS
+# and end to end: gh release download v0.1.1 --pattern 'SHA256SUMS' --dir /tmp && (cd /tmp && sha256sum -c SHA256SUMS)
+```
+
+The first must print a verified SLSA provenance; the second must list
+`py-scratchpad-0.1.1-linux-amd64.spdx.json`,
+`py-scratchpad-0.1.1-linux-arm64.spdx.json` and `SHA256SUMS`.
+
 ---
 
 ## 2. Deploying to $APP_HOST
@@ -290,6 +304,13 @@ Both must print `crossOriginIsolated = true`. That is the only thing that
 proves Stop's interrupt and interactive `input()` will work. `false` means a
 header was dropped, duplicated or rewritten between the container and the
 browser — **widen nothing in the CSP to compensate**; find the header.
+
+The same check, as a repeatable read-only suite (it only writes the test
+browser's own `localStorage`, never the site), from any clone:
+
+```
+npm run test:e2e:live
+```
 
 ---
 
@@ -593,6 +614,12 @@ curl -s -o /dev/null -w '%{http_code}\n' https://py-scratchpad.com/does-not-exis
   commit's committer date as a `SOURCE_DATE_EPOCH` build arg. A plain local
   `docker build` without that arg produces a working image whose About dialog
   shows the version with **no month** — correct, not broken.
+- **The OS-upgrade layer is keyed on `APK_REFRESH`.** `release.yml` and CI pass
+  `APK_REFRESH=${{ github.run_id }}` to every image build, and the Dockerfile's
+  `apk upgrade` RUN echoes it, so the layer's cache key changes every run: the
+  GHA cache (`cache-from: type=gha`) can never hand back an older, unpatched
+  `apk upgrade` layer. The web bundle in `dist/` is unaffected and stays
+  byte-reproducible via `SOURCE_DATE_EPOCH` whatever `APK_REFRESH` is.
 - **The Pyodide runtime is not in git.** `build/pyodide.ts` copies five files
   out of `node_modules/pyodide` into `dist/pyodide/<version>/` during
   `vite build`, plus `vendor/pyodide/LICENSE`. So the runtime version is
