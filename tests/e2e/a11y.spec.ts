@@ -97,7 +97,8 @@ for (const vp of VIEWPORTS) {
 
 test('at 390px every toolbar control is inside the viewport and Run is hit-testable', async ({
   page,
-}) => {  await page.setViewportSize({ width: 390, height: 844 })
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await loadWithTheme(page, 'dark')
 
   for (const selector of ['#filename', '#open', '#download', '#run', '#stop', '#run-mode', '#font-smaller', '#font-larger', '#theme-toggle', '#about-open']) {

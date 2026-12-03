@@ -164,7 +164,8 @@ gh release view v0.1.1 --repo hexawulf/py-scratchpad --json assets --jq '.assets
 ```
 
 The first must print a verified SLSA provenance; the second must list
-`py-scratchpad-0.1.1-sbom.spdx.json` and `SHA256SUMS`.
+`py-scratchpad-0.1.1-linux-amd64.spdx.json`,
+`py-scratchpad-0.1.1-linux-arm64.spdx.json` and `SHA256SUMS`.
 
 ---
 

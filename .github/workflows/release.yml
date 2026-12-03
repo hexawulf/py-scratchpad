@@ -353,24 +353,30 @@ jobs:
             echo '```'
           } > notes.md
 
-      # The SPDX SBOM BuildKit attached to the image, pulled back out of the
-      # registry so it can ship as a release asset.
-      - name: Extract the image SBOM (linux/amd64 SPDX document)
+      # The SPDX SBOMs BuildKit attached to the image, pulled back out of the
+      # registry by the pushed digest (not the tag) so they can ship as release
+      # assets: one document per architecture.
+      - name: Extract the image SBOMs (SPDX, linux/amd64 + linux/arm64)
         env:
           TAG: ${{ needs.tag.outputs.tag }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
         run: |
           ver="${TAG#v}"
-          docker buildx imagetools inspect "0xwulf/py-scratchpad:$ver" --format '{{json .SBOM}}' \
-            | jq '."linux/amd64".SPDX' > "py-scratchpad-$ver-sbom.spdx.json"
-          test -s "py-scratchpad-$ver-sbom.spdx.json"
-          jq -e '.SPDXID == "SPDXRef-DOCUMENT"' "py-scratchpad-$ver-sbom.spdx.json" >/dev/null
+          for arch in amd64 arm64; do
+            file="py-scratchpad-$ver-linux-$arch.spdx.json"
+            docker buildx imagetools inspect "0xwulf/py-scratchpad@$DIGEST" --format '{{json .SBOM}}' \
+              | jq --arg p "linux/$arch" '.[$p].SPDX' > "$file"
+            test -s "$file"
+            jq -e '.SPDXID == "SPDXRef-DOCUMENT"' "$file" >/dev/null
+          done
 
       - name: SHA256SUMS
         env:
           TAG: ${{ needs.tag.outputs.tag }}
         run: |
           ver="${TAG#v}"
-          sha256sum "py-scratchpad-$ver-sbom.spdx.json" > SHA256SUMS
+          sha256sum "py-scratchpad-$ver-linux-amd64.spdx.json" "py-scratchpad-$ver-linux-arm64.spdx.json" > SHA256SUMS
+          cat SHA256SUMS
 
       - name: Create the release
         env:
@@ -378,7 +384,7 @@ jobs:
           TAG: ${{ needs.tag.outputs.tag }}
         run: |
           ver="${TAG#v}"
-          assets=("py-scratchpad-$ver-sbom.spdx.json" "SHA256SUMS")
+          assets=("py-scratchpad-$ver-linux-amd64.spdx.json" "py-scratchpad-$ver-linux-arm64.spdx.json" "SHA256SUMS")
           if gh release view "$TAG" >/dev/null 2>&1; then
             # republishing an existing tag (workflow_dispatch): refresh notes, replace assets
             gh release edit "$TAG" --title "py-scratchpad $TAG" --notes-file notes.md
