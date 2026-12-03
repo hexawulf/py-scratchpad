@@ -22,7 +22,7 @@ Build it with Claude Code + VS Code in a new GitHub repo. Host it on **$APP_HOST
 | Thing | Name |
 |---|---|
 | GitHub repo | `hexawulf/py-scratchpad` |
-| Source clone ($APP_HOST) | `~/bots/py-scratchpad`, the only source clone and also the deploy directory (moved off $WORKSTATION 2026-11-21; no source clone on a workstation) |
+| Working clone ($APP_HOST) | a separate clone, outside the deploy directory (no source clone on a workstation) |
 | Compose dir ($APP_HOST) | `~/bots/py-scratchpad` |
 | Container | `py-scratchpad` |
 | localStorage key | `py-scratchpad:v1` |
