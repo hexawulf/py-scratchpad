@@ -5,7 +5,27 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-03
+
+The first published 0.4 release. It contains everything listed under 0.4.0.
+
+### Fixed
+- Release workflow: the `test` job, which calls `ci.yml` as a reusable workflow, now grants
+  `security-events: write`. ci.yml's pull-request Trivy job requests it, and GitHub refuses a
+  run at startup when a called workflow asks for more than its caller grants, even for a job
+  that would be skipped. That is why the `v0.4.0` tag never produced an image or a release.
+- The release-workflow contract test now checks that the caller grants every write permission
+  ci.yml requests (37 checks).
+
+### Changed
+- The GitHub release ships SPDX SBOMs for both `linux/amd64` and `linux/arm64`, taken from the
+  pushed image digest, and `SHA256SUMS` covers both.
+
 ## [0.4.0] - 2026-12-03
+
+**Not published.** The `v0.4.0` tag exists, but its release run failed at startup (see 0.4.1),
+so there is no 0.4.0 image or GitHub release. Use 0.4.1.
+
 
 ### Added
 - Release workflow: the pushed multi-arch image index is attested with GitHub artifact
@@ -211,6 +231,7 @@ Tagged, but the release Trivy gate blocked publication on the nginx CVEs fixed i
 - Multi-stage `node`/`nginx` Docker image with strict CSP, security headers, read-only rootfs Docker Compose configuration, and multi-arch (`linux/amd64`, `linux/arm64`) GitHub Actions CI and release workflows with SHA-pinned actions, SBOM, and provenance attestations.
 - MIT license and Docker Hub overview documentation.
 
+[0.4.1]: https://github.com/hexawulf/py-scratchpad/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.14...v0.4.0
 [0.3.14]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.13...v0.3.14
 [0.3.13]: https://github.com/hexawulf/py-scratchpad/compare/v0.3.12...v0.3.13

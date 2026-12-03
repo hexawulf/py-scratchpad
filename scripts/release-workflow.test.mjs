@@ -121,5 +121,20 @@ check('SHA256SUMS asset created and attached', /sha256sum .* > SHA256SUMS/.test(
 // 10. CI runs this contract test
 check('CI runs the contract test', /node scripts\/release-workflow\.test\.mjs/.test(ci))
 
+// 11. release.yml calls ci.yml as a reusable workflow (job `test`). GitHub
+// refuses the whole run at startup ("startup_failure", no job runs) when any
+// job in the called workflow requests a permission the caller job does not
+// grant, even a job whose `if:` would skip it. That broke the v0.4.0 tag.
+// So every `<scope>: write` in ci.yml must also be granted by release.yml's
+// `test` job.
+const testBlock = wf.slice(wf.indexOf('\n  test:'), wf.indexOf('\n  scan:'))
+const ciWrites = [...new Set([...ci.matchAll(/^\s+([a-z-]+): write\b/gm)].map((m) => m[1]))]
+const missing = ciWrites.filter((scope) => !new RegExp(`^\\s+${scope}: write\\b`, 'm').test(testBlock))
+check(
+  'release.yml test job grants every write permission ci.yml jobs request',
+  missing.length === 0,
+  missing.length ? `missing in release.yml test job: ${missing.join(', ')}` : '',
+)
+
 console.log(`release-workflow contract: passed: ${pass}  failed: ${fail}`)
 process.exit(fail ? 1 : 0)
