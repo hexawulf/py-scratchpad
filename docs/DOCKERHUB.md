@@ -27,7 +27,7 @@ Source, issues and docs: **[github.com/hexawulf/py-scratchpad](https://github.co
 
 ```sh
 docker run -d --name py-scratchpad --restart unless-stopped \
-  -p 8080:80 0xwulf/py-scratchpad:0.3.14
+  -p 8080:80 0xwulf/py-scratchpad:0.4.0
 ```
 
 Then open `http://<host>:8080/`. That is the whole setup: no data directory to
@@ -40,7 +40,7 @@ writable paths:
 docker run -d --name py-scratchpad --restart unless-stopped \
   -p 8080:80 --read-only \
   --tmpfs /var/cache/nginx --tmpfs /var/run --tmpfs /tmp \
-  0xwulf/py-scratchpad:0.3.14
+  0xwulf/py-scratchpad:0.4.0
 ```
 
 ## Docker Compose
@@ -48,7 +48,7 @@ docker run -d --name py-scratchpad --restart unless-stopped \
 ```yaml
 services:
   py-scratchpad:
-    image: 0xwulf/py-scratchpad:0.3.14 # pin a release; :latest also exists
+    image: 0xwulf/py-scratchpad:0.4.0 # pin a release; :latest also exists
     container_name: py-scratchpad
     restart: unless-stopped
     ports:
@@ -85,7 +85,7 @@ docker compose up -d
 
 | Tag      | Meaning                                         |
 | -------- | ----------------------------------------------- |
-| `X.Y.Z`  | one exact release, e.g. `0.3.14`                |
+| `X.Y.Z`  | one exact release, e.g. `0.4.0`                |
 | `X.Y`    | the newest patch release of that minor line     |
 | `latest` | the newest release (pre-releases never move it) |
 
@@ -203,6 +203,12 @@ conflicting headers.
 
 ## Changelog
 
+- **0.4.0** — S+ release hardening and accessibility: the pushed image is attested (GitHub
+  artifact attestation) and every GitHub release ships the SPDX SBOM + `SHA256SUMS`; the
+  `apk upgrade` layer is keyed on `APK_REFRESH` so a cached build layer can never ship a stale
+  OS upgrade; CI runs a release-workflow contract test and a Trivy image scan on every PR;
+  `npm run test:e2e:live` re-checks the live site; axe WCAG 2.1 AA pass with contrast and
+  label fixes; About links the release notes.
 - **0.3.14** — the 0.3.13 security update (`ws` 8.23.1, `cross-spawn` 7.1.2) in an image that starts:
   the build keeps the nginx.org nginx through `apk upgrade` and checks the config with `nginx -t`.
 - **0.3.13** — **do not use**: the container exits at start (Alpine's nginx package replaced the
