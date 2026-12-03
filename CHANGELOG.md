@@ -5,6 +5,24 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Release workflow: the pushed multi-arch image index is attested with GitHub artifact
+  attestation (`actions/attest-build-provenance`, `push-to-registry: true`, only the publish
+  job gets `id-token: write` + `attestations: write`), so `gh attestation verify` works for new
+  tags. Every GitHub release is now created from `CHANGELOG.md` with the SPDX SBOM and
+  `SHA256SUMS` as assets (title style unchanged: `py-scratchpad vX.Y.Z`).
+- CI runs a release-workflow contract test (`scripts/release-workflow.test.mjs`) that pins the
+  guarantees above plus tag-gating, least privilege, SHA-pinned actions,
+  `persist-credentials: false`, `APK_REFRESH` on every image build, and the both-architecture
+  Trivy gate.
+
+### Changed
+- Dockerfile: the `apk upgrade` layer takes an `APK_REFRESH` build arg (CI passes
+  `${{ github.run_id }}` on every image build), so a cached build layer can never ship a stale
+  OS package upgrade. The web bundle stays byte-reproducible via `SOURCE_DATE_EPOCH`.
+
 ## [0.3.14] - 2026-12-02
 
 ### Fixed

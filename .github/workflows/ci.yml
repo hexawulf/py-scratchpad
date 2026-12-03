@@ -45,6 +45,11 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
+      # The release workflow's contract: tag-gated, least privilege, SHA pins,
+      # APK_REFRESH on every image build, Trivy gate, attestation, release assets.
+      - name: Release workflow contract
+        run: node scripts/release-workflow.test.mjs
+
       - name: Lint
         run: npm run lint
 

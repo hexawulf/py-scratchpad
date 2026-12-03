@@ -209,6 +209,11 @@ The image has no `.git` (`.dockerignore`), so `release.yml` passes the tagged co
 as a `SOURCE_DATE_EPOCH` build arg. A plain local `docker build` without it shows the version
 with no month, which is the honest answer rather than the time of the build.
 
+The image's OS-package layer is deliberately **not** keyed on the source: the `apk upgrade` step
+takes an `APK_REFRESH` build arg that CI sets to `${{ github.run_id }}` on every build, so a
+cached build layer can never ship a stale Alpine security upgrade. Only `dist/` is
+byte-reproducible; the OS packages are always taken fresh at build time.
+
 ## Layout
 
 ```
