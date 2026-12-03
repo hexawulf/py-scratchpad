@@ -76,3 +76,77 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Build the image on every pull request and run the same Trivy policy as
+  # release.yml (a fixable CRITICAL fails; HIGH goes to the job summary), so a
+  # PR that breaks the image or ships a vulnerable base is caught before merge.
+  # Nothing is pushed, and the job holds no secrets, so fork PRs are safe.
+  # APK_REFRESH=${{ github.run_id }} busts the apk-upgrade layer's build cache,
+  # exactly as in release.yml — the release-workflow contract test checks that
+  # every build step passes it.
+  trivy-scan:
+    name: Trivy image scan (amd64)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # Trivy SARIF -> Security tab
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build amd64 for the scan
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: py-scratchpad:scan
+          build-args: |
+            VERSION=dev
+            REVISION=${{ github.sha }}
+            APK_REFRESH=${{ github.run_id }}
+          cache-from: type=gha
+
+      - name: Trivy report and gate
+        id: trivy
+        env:
+          TRIVY_IMAGE: aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
+        run: |
+          out="$RUNNER_TEMP/trivy"
+          mkdir -p "$out/cache"
+          trivy() {
+            docker run --rm \
+              -v /var/run/docker.sock:/var/run/docker.sock:ro \
+              -v "$PWD:/src:ro" -w /src \
+              -v "$out:/out" -v "$out/cache:/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image --quiet --scanners vuln "$@" py-scratchpad:scan
+          }
+          trivy --format sarif --output /out/trivy.sarif
+          trivy --severity CRITICAL,HIGH --ignore-unfixed --format json --output /out/fixable.json
+          crit=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL")] | length' "$out/fixable.json")
+          high=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="HIGH")] | length' "$out/fixable.json")
+          {
+            echo "### Trivy image scan (linux/amd64, pull request)"
+            echo
+            echo "Fixable: **$crit CRITICAL**, **$high HIGH**. The release gate in release.yml blocks on fixable CRITICAL across both architectures before Docker Hub is touched."
+          } >>"$GITHUB_STEP_SUMMARY"
+          if [ "$crit" -gt 0 ]; then
+            echo "::error::$crit fixable CRITICAL findings; fix them before merge"
+            exit 1
+          fi
+
+      - name: Upload Trivy results to the Security tab
+        if: always() && steps.trivy.outcome == 'success'
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: ${{ runner.temp }}/trivy/trivy.sarif
+          category: trivy-image-pr
