@@ -5,6 +5,22 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `tests/e2e/a11y.spec.ts`: axe-core (pinned devDependency) run with the WCAG
+  2.1 A/AA tags on both themes at 1440px and 390px, plus the About dialog, and
+  geometry assertions that every toolbar control's bounding box is inside the
+  viewport at 390px with an `elementFromPoint` hit-test on Run.
+
+### Fixed
+- Accessibility (found by the new axe run): the CodeMirror editor now has an
+  accessible name (`aria-label`), the theme toggle's accessible name contains
+  its visible label (WCAG 2.5.3), and three contrast fixes — light-theme
+  `--muted` 4.4:1 → 5.6:1 on the toolbar, dark-theme `--muted` 4.4:1 → 5.8:1
+  on the page background, light-theme link `--accent` 3.7:1 → 5.5:1 on white.
+  Colour identity unchanged (same teal family, slightly deeper shades).
+
 ## [0.3.14] - 2026-12-02
 
 ### Fixed
