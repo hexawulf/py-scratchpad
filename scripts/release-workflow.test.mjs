@@ -74,7 +74,7 @@ for (const [label, text] of [['release.yml', wf], ['ci.yml', ci]]) {
 const both = `${wf}\n${ci}`
 check(
   'every docker/build-push-action step passes APK_REFRESH=${{ github.run_id }}',
-  (both.match(/APK_REFRESH=\$\{\{ github\.run_id \}\}/g) || []).length ===
+  (both.match(/^\s*APK_REFRESH=\$\{\{ github\.run_id \}\}$/gm) || []).length ===
     (both.match(/uses: docker\/build-push-action/g) || []).length,
 )
 check(
