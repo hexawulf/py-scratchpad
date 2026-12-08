@@ -7,6 +7,7 @@ const ORIGIN = 'https://py-scratchpad.com/'
 const INDEX = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const ROBOTS = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
 const SITEMAP = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8')
+const LLMS = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8')
 
 /**
  * The same image serves py-scratchpad.com and python.piapps.dev, with no
@@ -52,6 +53,12 @@ describe('search engines see one canonical page', () => {
   it('points robots.txt at the sitemap and blocks nothing', () => {
     expect(ROBOTS).toContain(`Sitemap: ${ORIGIN}sitemap.xml`)
     expect(ROBOTS).not.toMatch(/^Disallow:\s*\S/m)
+  })
+
+  it('ships an llms.txt summary with absolute links only', () => {
+    expect(LLMS.startsWith('# py-scratchpad\n\n> ')).toBe(true)
+    expect(LLMS).toContain(`](${ORIGIN})`)
+    expect(LLMS).not.toMatch(/\]\((?!https:\/\/)/)
   })
 
   it('lists exactly the canonical URL in the sitemap', () => {

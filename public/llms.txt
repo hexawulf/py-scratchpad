@@ -1,0 +1,18 @@
+# py-scratchpad
+
+> py-scratchpad is a browser-only Python scratchpad: a small editor with syntax highlighting, autosave, byte-exact import and export of .py files, and a Run button that runs real CPython in the tab through Pyodide (WebAssembly).
+
+There is no backend, no account and no login. Your code is never uploaded: the site is static files, and the Python interpreter is served from the same origin.
+
+## Docs
+- [Home](https://py-scratchpad.com/): open the editor
+
+## Source
+- [py-scratchpad on GitHub](https://github.com/hexawulf/py-scratchpad): source code and releases (MIT)
+- [README](https://github.com/hexawulf/py-scratchpad#readme): features, install and configuration
+- [Changelog](https://github.com/hexawulf/py-scratchpad/blob/main/CHANGELOG.md): release history
+- [Security policy](https://github.com/hexawulf/py-scratchpad/blob/main/SECURITY.md): how to report a vulnerability
+- [Security audit](https://github.com/hexawulf/py-scratchpad/blob/main/docs/security/SECURITY_AUDIT_2026-11-25.md): latest published audit and its fixes
+
+## Optional
+- [0xwulf.dev](https://0xwulf.dev/): the author, 0xWulf, and other projects
