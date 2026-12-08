@@ -17,7 +17,7 @@
 
 services:
   py-scratchpad:
-    image: 0xwulf/py-scratchpad:0.4.1
+    image: 0xwulf/py-scratchpad:0.4.2
     container_name: py-scratchpad
     restart: unless-stopped
     ports:
