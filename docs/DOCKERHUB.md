@@ -27,7 +27,7 @@ Source, issues and docs: **[github.com/hexawulf/py-scratchpad](https://github.co
 
 ```sh
 docker run -d --name py-scratchpad --restart unless-stopped \
-  -p 8080:80 0xwulf/py-scratchpad:0.4.1
+  -p 8080:80 0xwulf/py-scratchpad:0.4.2
 ```
 
 Then open `http://<host>:8080/`. That is the whole setup: no data directory to
@@ -40,7 +40,7 @@ writable paths:
 docker run -d --name py-scratchpad --restart unless-stopped \
   -p 8080:80 --read-only \
   --tmpfs /var/cache/nginx --tmpfs /var/run --tmpfs /tmp \
-  0xwulf/py-scratchpad:0.4.1
+  0xwulf/py-scratchpad:0.4.2
 ```
 
 ## Docker Compose
@@ -48,7 +48,7 @@ docker run -d --name py-scratchpad --restart unless-stopped \
 ```yaml
 services:
   py-scratchpad:
-    image: 0xwulf/py-scratchpad:0.4.1 # pin a release; :latest also exists
+    image: 0xwulf/py-scratchpad:0.4.2 # pin a release; :latest also exists
     container_name: py-scratchpad
     restart: unless-stopped
     ports:
@@ -85,7 +85,7 @@ docker compose up -d
 
 | Tag      | Meaning                                         |
 | -------- | ----------------------------------------------- |
-| `X.Y.Z`  | one exact release, e.g. `0.4.1`                |
+| `X.Y.Z`  | one exact release, e.g. `0.4.2`                |
 | `X.Y`    | the newest patch release of that minor line     |
 | `latest` | the newest release (pre-releases never move it) |
 
@@ -203,6 +203,8 @@ conflicting headers.
 
 ## Changelog
 
+- **0.4.2** — `/llms.txt`, a short summary for AI search engines and agents; the
+  move notice for the retired hostname is gone.
 - **0.4.1** — the first published 0.4 release: everything listed under 0.4.0, plus
   SBOMs for both architectures on the GitHub release. The 0.4.0 tag was never published (its
   release run was refused at startup), so there is no 0.4.0 image.

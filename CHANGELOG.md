@@ -5,6 +5,24 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-08
+
+### Added
+
+- **`/llms.txt`** ([llmstxt.org](https://llmstxt.org) format): a short summary of
+  py-scratchpad for AI search engines and agents, with links to the source, changelog,
+  security policy and latest audit. It ships from `public/` and nginx serves it as a real
+  `text/plain` file (#25).
+
+### Removed
+
+- The move notice for the retired `python.piapps.dev` hostname, with its styles and tests.
+  That hostname no longer serves the app, so the notice could never show (#13).
+
+### Tests
+
+- The forced-Stop browser test no longer races the run it stops (#24).
+
 ## [0.4.1] - 2026-12-03
 
 The first published 0.4 release. It contains everything listed under 0.4.0.
