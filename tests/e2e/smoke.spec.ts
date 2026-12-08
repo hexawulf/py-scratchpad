@@ -282,11 +282,16 @@ async function typeProgram(page: Page, oneLine: string): Promise<void> {
 test('after a forced Stop the fresh interpreter loads and runs', async ({ page }) => {
   // One C-level loop with no signal check in it, so the interrupt is never
   // seen and Stop has to terminate the worker.
-  await seed(page, 'print(sum(range(10**11)))\n', 'script')
+  await seed(page, 'print("in the loop")\nprint(sum(range(10**11)))\n', 'script')
 
   const runButton = page.getByRole('button', { name: 'Run', exact: true })
   await runButton.click()
   await expect(page.locator('#output-status')).toHaveText('Running…', { timeout: 120_000 })
+  // "Running…" shows before runner.py has compiled the buffer, and compile()
+  // does check for signals: a Stop that lands there ends the run cleanly with
+  // KeyboardInterrupt and the worker is never replaced. The marker line is
+  // printed only after compiling, so Stop now reaches the C loop.
+  await expect(page.locator('#output-log')).toContainText('in the loop', { timeout: 120_000 })
 
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.locator('#output-log')).toContainText('interpreter was restarted', {
