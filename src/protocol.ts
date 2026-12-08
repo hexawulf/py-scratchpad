@@ -8,6 +8,8 @@
  * half-converted behind.
  */
 
+import { STDIN_CONTROL_BYTES } from './stdin.ts'
+
 /** How a Run compiles the buffer. Persisted in settings; see storage.ts. */
 export type RunMode = 'repl' | 'script'
 
@@ -217,7 +219,7 @@ export function parseWorkerRequest(value: unknown): WorkerRequest | null {
     if (value.interrupt !== undefined && (!isSharedArrayBuffer(value.interrupt) || value.interrupt.byteLength < 1)) {
       return null
     }
-    if (value.stdin !== undefined && (!isSharedArrayBuffer(value.stdin) || value.stdin.byteLength < 8)) {
+    if (value.stdin !== undefined && (!isSharedArrayBuffer(value.stdin) || value.stdin.byteLength < STDIN_CONTROL_BYTES)) {
       return null
     }
     if (value.port !== undefined && !isMessagePort(value.port)) return null
