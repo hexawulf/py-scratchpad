@@ -10,6 +10,8 @@
 
 import { STDIN_CONTROL_BYTES } from './stdin.ts'
 
+export const INTERRUPT_BUFFER_BYTES = 1
+
 /** How a Run compiles the buffer. Persisted in settings; see storage.ts. */
 export type RunMode = 'repl' | 'script'
 
@@ -216,7 +218,7 @@ export function parseWorkerRequest(value: unknown): WorkerRequest | null {
 
   if (value.kind === 'start') {
     if (!isValidIndexUrl(value.indexUrl)) return null
-    if (value.interrupt !== undefined && (!isSharedArrayBuffer(value.interrupt) || value.interrupt.byteLength < 1)) {
+    if (value.interrupt !== undefined && (!isSharedArrayBuffer(value.interrupt) || value.interrupt.byteLength < INTERRUPT_BUFFER_BYTES)) {
       return null
     }
     if (value.stdin !== undefined && (!isSharedArrayBuffer(value.stdin) || value.stdin.byteLength < STDIN_CONTROL_BYTES)) {
