@@ -22,6 +22,7 @@
 
 import { createOutputLimiter, PROMPT_MAX_CHARS, TRUNCATED_NOTICE } from './output.ts'
 import {
+  INTERRUPT_BUFFER_BYTES,
   type OutputStream,
   parseWorkerEvent,
   type RunMode,
@@ -124,7 +125,7 @@ export function createRunner(options: RunnerOptions): RunnerHandle {
   let stdin: StdinViews | null = null
 
   if (isolated) {
-    interruptBuffer = new SharedArrayBuffer(1)
+    interruptBuffer = new SharedArrayBuffer(INTERRUPT_BUFFER_BYTES)
     interrupt = new Uint8Array(interruptBuffer)
     stdinBuffer = new SharedArrayBuffer(stdinBufferBytes())
     stdin = stdinViews(stdinBuffer)
