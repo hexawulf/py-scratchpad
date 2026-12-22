@@ -31,7 +31,7 @@ import {
   type LineEnding,
   sanitizeFilename,
 } from './files.ts'
-import { isRunMode, type RunMode } from './protocol.ts'
+import { isPlainRecord, isRunMode, type RunMode } from './protocol.ts'
 
 export const STORAGE_KEY = 'py-scratchpad:v1'
 export const SCHEMA_VERSION = 3
@@ -161,19 +161,15 @@ export function defaultState(theme: ThemeName = 'dark'): ScratchpadState {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function readCursor(raw: unknown, length: number): CursorState {
-  if (!isRecord(raw)) return { anchor: 0, head: 0 }
+  if (!isPlainRecord(raw)) return { anchor: 0, head: 0 }
   const anchor = typeof raw.anchor === 'number' ? raw.anchor : 0
   const head = typeof raw.head === 'number' ? raw.head : anchor
   return clampCursor({ anchor, head }, length)
 }
 
 function readSettings(raw: unknown, defaultTheme: ThemeName): Settings {
-  const source = isRecord(raw) ? raw : {}
+  const source = isPlainRecord(raw) ? raw : {}
   return {
     theme: source.theme === 'light' || source.theme === 'dark' ? source.theme : defaultTheme,
     fontSize: typeof source.fontSize === 'number' ? clampFontSize(source.fontSize) : DEFAULT_FONT_SIZE,
@@ -192,14 +188,14 @@ function readSettings(raw: unknown, defaultTheme: ThemeName): Settings {
  * nothing else about the stored state changes.
  */
 function migrate(parsed: unknown, defaultTheme: ThemeName): ScratchpadState | null {
-  if (!isRecord(parsed)) return null
+  if (!isPlainRecord(parsed)) return null
   if (typeof parsed.version !== 'number' || !READABLE_VERSIONS.includes(parsed.version)) return null
   return readState(parsed, defaultTheme)
 }
 
 /** The lenient reader behind `migrate`: every field is repaired or defaulted. */
 function readState(parsed: Record<string, unknown>, defaultTheme: ThemeName): ScratchpadState {
-  const buffer = isRecord(parsed.buffer) ? parsed.buffer : {}
+  const buffer = isPlainRecord(parsed.buffer) ? parsed.buffer : {}
   const content = typeof buffer.content === 'string' ? buffer.content : ''
   const name = typeof buffer.name === 'string' ? sanitizeFilename(buffer.name) : DEFAULT_NAME
 
@@ -279,7 +275,7 @@ export function parseState(raw: string, defaultTheme: ThemeName = 'dark'): Scrat
 
 /** The schema version of a payload newer than this build, else null. */
 function newerVersion(parsed: unknown): number | null {
-  if (!isRecord(parsed) || typeof parsed.version !== 'number') return null
+  if (!isPlainRecord(parsed) || typeof parsed.version !== 'number') return null
   return Number.isFinite(parsed.version) && parsed.version > SCHEMA_VERSION ? parsed.version : null
 }
 
@@ -321,7 +317,7 @@ export function load(storage: StorageLike, options: LoadOptions = {}): LoadResul
   if (migrated !== null) return { state: migrated, raw }
 
   const newer = newerVersion(parsed)
-  if (newer !== null && isRecord(parsed)) {
+  if (newer !== null && isPlainRecord(parsed)) {
     return {
       state: readState(parsed, defaultTheme),
       raw,

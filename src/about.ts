@@ -10,7 +10,7 @@
  * not exist, which is the `version: 'dev'` fallback in `parseBuildInfo`.
  */
 
-import type { RuntimeInfo } from './protocol.ts'
+import { isPlainRecord, type RuntimeInfo } from './protocol.ts'
 import { SCHEMA_VERSION, type ThemeName } from './storage.ts'
 
 export const TAGLINE = 'A Python scratchpad that never leaves your browser tab.'
@@ -61,15 +61,14 @@ export function parseBuildInfo(raw: unknown): BuildInfo {
   } catch {
     return UNKNOWN_BUILD
   }
-  if (typeof parsed !== 'object' || parsed === null) return UNKNOWN_BUILD
+  if (!isPlainRecord(parsed)) return UNKNOWN_BUILD
 
-  const record = parsed as Record<string, unknown>
-  const version = typeof record.version === 'string' ? record.version : UNKNOWN_BUILD.version
-  const date = typeof record.date === 'string' ? record.date : ''
+  const version = typeof parsed.version === 'string' ? parsed.version : UNKNOWN_BUILD.version
+  const date = typeof parsed.date === 'string' ? parsed.date : ''
 
   const deps: Record<string, string> = {}
-  if (typeof record.deps === 'object' && record.deps !== null) {
-    for (const [name, value] of Object.entries(record.deps as Record<string, unknown>)) {
+  if (isPlainRecord(parsed.deps)) {
+    for (const [name, value] of Object.entries(parsed.deps)) {
       if (typeof value === 'string') deps[name] = value
     }
   }
