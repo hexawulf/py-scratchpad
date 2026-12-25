@@ -606,7 +606,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://py-scratchpad.com/does-not-exis
   so `git pull` there is what moves the pinned tag (§2.1); nobody edits code in
   it. Never run `docker-compose.dev.yml` in it (§3).
 - **Base images are pinned by exact tag and digest** in the `Dockerfile`
-  (`node:22.23.5-alpine3.24` and `nginx:1.30.8-alpine3.24-slim`), so Dependabot
+  (`node:22.23.5-alpine3.24` and `nginx:1.30.9-alpine3.24-slim`), so Dependabot
   can open update PRs automatically and tags cannot silently drift.
   `package.json`'s `engines.node` keeps CI on the same Node major as the image.
 - **The build date comes from the source, not the clock.** `vite.config.ts`

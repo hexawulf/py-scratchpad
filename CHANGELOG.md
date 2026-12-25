@@ -5,6 +5,24 @@ All notable changes to `py-scratchpad` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2026-12-25
+
+### Security
+
+- The image serves the app with nginx 1.30.9, up from 1.30.8. It contains the
+  [nginx security fixes](https://nginx.org/en/security_advisories.html) of December 2026.
+
+### Fixed
+
+- The build info reader ignores a dependency list that is an array, instead of showing its
+  positions as package names (#30).
+
+### Changed
+
+- CodeMirror view 6.44.3 and commands 6.11.2, and newer build and test tools (#22).
+- One shared check for plain objects replaces three copies (#30). The stdin and interrupt
+  buffers take their sizes from the named constants (#27, #29).
+
 ## [0.4.2] - 2026-12-08
 
 ### Added

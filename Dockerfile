@@ -33,7 +33,7 @@ COPY vendor ./vendor
 RUN npm run build
 
 # --- runtime: serve dist/ -----------------------------------------------------
-FROM nginx:1.30.8-alpine3.24-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
+FROM nginx:1.30.9-alpine3.24-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
 # The nginx tag is rebuilt upstream only now and then, so pull in Alpine's
 # security fixes at build time. release.yml's Trivy gate fails a release on a
 # fixable CRITICAL; 0.3.5 shipped with brotli-libs CVE-2026-111497 unpatched.
