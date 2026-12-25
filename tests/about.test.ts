@@ -39,6 +39,15 @@ describe('parseBuildInfo', () => {
     expect(parseBuildInfo('"a string"')).toEqual(UNKNOWN)
     expect(parseBuildInfo('null')).toEqual(UNKNOWN)
     expect(parseBuildInfo('42')).toEqual(UNKNOWN)
+    expect(parseBuildInfo('["a"]')).toEqual(UNKNOWN)
+  })
+
+  it('ignores a non-object deps array instead of indexing its elements', () => {
+    expect(parseBuildInfo('{"version":"0.2.0","deps":["vite","eslint"]}')).toEqual({
+      version: '0.2.0',
+      date: '',
+      deps: {},
+    })
   })
 
   it('keeps the fields it understands and drops the rest', () => {

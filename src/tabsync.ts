@@ -12,6 +12,8 @@
  * `main.ts` with only the wiring.
  */
 
+import { isPlainRecord } from './protocol.ts'
+
 /** The fields of a `StorageEvent` the decision depends on. */
 export interface StorageEventLike {
   key: string | null
@@ -71,11 +73,11 @@ function documentOf(raw: string): string | null {
   } catch {
     return null
   }
-  if (typeof parsed !== 'object' || parsed === null) return null
-  const buffer = (parsed as { buffer?: unknown }).buffer
-  if (typeof buffer !== 'object' || buffer === null) return null
+  if (!isPlainRecord(parsed)) return null
+  const buffer = parsed.buffer
+  if (!isPlainRecord(buffer)) return null
 
-  const { name, content, lineEnding, bom } = buffer as Record<string, unknown>
+  const { name, content, lineEnding, bom } = buffer
   if (typeof content !== 'string') return null
   return JSON.stringify([name ?? null, content, lineEnding ?? null, bom ?? null])
 }
