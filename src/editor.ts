@@ -92,7 +92,6 @@ export interface EditorOptions {
 }
 
 export interface EditorHandle {
-  view: EditorView
   getContent: () => string
   getCursor: () => CursorState
   /** Replace the whole document, keeping the undo history. */
@@ -122,7 +121,6 @@ export function createEditor(options: EditorOptions): EditorHandle {
   })
 
   return {
-    view,
     getContent: () => view.state.doc.toString(),
     getCursor: () => {
       const range = view.state.selection.main
